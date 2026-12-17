@@ -66,12 +66,17 @@ jobs:
         shell: bash
         run: echo "version=${TAG_NAME#myiam-cli-v}" >> "$GITHUB_OUTPUT"
 
+      # No continue-on-error: it hid an invalid WINGET_TOKEN for three releases
+      # (0.9.0-0.11.0). This job is separate from update-formula, so a failure
+      # here doesn't hold back Homebrew. If it fails with "GitHub token is
+      # invalid", renew WINGET_TOKEN and run this workflow again with the tag.
       - name: Submit to winget-pkgs
-        continue-on-error: true
-        uses: vedantmgoyal9/winget-releaser@main
+        uses: vedantmgoyal9/winget-releaser@a8fff44b123f115ce4c21543edf8b677376fc7e0 # main as of 2026-09-20, the version that submitted 0.8.0
         with:
           identifier: myiam.Cli
           version: ${{ steps.version.outputs.version }}
+          # The default is the branch name on workflow_dispatch, which is no release
+          release-tag: ${{ env.TAG_NAME }}
           installers-regex: '-windows-x64\.zip$'
           fork-user: sheldon-myiam
           token: ${{ secrets.WINGET_TOKEN }}
